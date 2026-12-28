@@ -44,7 +44,7 @@ All four are fixed, and three of them passed Retell's own grader. That is why `a
 - `src/`: the backend: rules, database, signature check and the office page
 - `database/`: tables and made-up data
 - `public/`: the demo page with the recording
-- `test/run.mjs`: 23 checks of the backend, no Retell account needed
+- `test/run.mjs`: 24 checks of the backend, no Retell account needed
 
 ## Run it
 ```

@@ -53,9 +53,10 @@ export async function saveResult(db, { call_id, estimate_id, saved_by, ...result
 
 // Runs when a call has ended. If the agent saved nothing, the call still gets a result.
 export async function callEnded(db, call, now) {
-  const estimate_id = call.retell_llm_dynamic_variables?.estimate_id;
+  const saved = await db.prepare("SELECT estimate_id FROM calls WHERE call_id = ?").bind(call.call_id).first();
+  // A test call from the Retell dashboard arrives without variables, so the saved result is asked first.
+  const estimate_id = saved?.estimate_id ?? call.retell_llm_dynamic_variables?.estimate_id;
   if (!estimate_id || !(await findEstimate(db, estimate_id))) return { ignored: true };
-  const saved = await db.prepare("SELECT outcome FROM calls WHERE call_id = ?").bind(call.call_id).first();
   if (!saved) {
     const customerSpoke = /^User:\s*\S/m.test(call.transcript || "");
     const outcome = call.disconnection_reason === "user_requested_dnc" ? "do_not_call" : customerSpoke && call.disconnection_reason !== "voicemail_reached" ? "call_dropped" : "no_answer";

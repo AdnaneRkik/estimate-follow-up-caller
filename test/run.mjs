@@ -134,6 +134,12 @@ await test("a saved result survives the end of the call", async () => {
   await ended("EST-2041", "c1", { transcript: "User: no" }); await ended("EST-2041", "c1", { transcript: "User: no" });
   const c = await callRow("c1"); check(c.outcome === "declined" && c.saved_by === "agent" && c.seconds === 42 && (await est("EST-2041")).attempts === 1, "no", c);
 });
+await test("a call that ends without its variables is matched by the saved result", async () => {
+  await save("EST-2041", "c1", "office_question", { note: "Warranty?" });
+  const r = await ended("EST-2041", "c1", { retell_llm_dynamic_variables: undefined, transcript: "User: Thank you" });
+  const c = await callRow("c1"); check(r.body.ignored === false && c.seconds === 42 && c.transcript === "User: Thank you" && c.saved_by === "agent", "no", c);
+  check((await ended("EST-2041", "c2", { retell_llm_dynamic_variables: undefined })).body.ignored === true && !(await callRow("c2")), "saved a call nobody can match");
+});
 await test("the call list leaves out everybody who must not be called", async () => {
   const due = await (await get("/due", PASSWORD)).json();
   check(due.map((d) => d.estimate_id).join() === "EST-2041,EST-2044,EST-2047,EST-2049", "wrong list", due);
