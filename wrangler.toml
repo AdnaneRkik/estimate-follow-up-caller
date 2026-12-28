@@ -1,0 +1,13 @@
+name = "estimate-follow-up-caller"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Replace the id with your own: wrangler d1 create estimate-follow-up
+[[d1_databases]]
+binding = "DB"
+database_name = "estimate-follow-up"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Secrets, set with "wrangler secret put":
+#   RETELL_API_KEY   the key with the webhook badge in Retell, used to check signatures
+#   OFFICE_PASSWORD  opens the office page
