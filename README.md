@@ -40,7 +40,7 @@ All four are fixed, and three of them passed Retell's own grader. That is why `a
 
 ## Files
 - `agent/prompt.md`: the instructions. `agent/build.mjs` creates or updates the agent through Retell's API.
-- `agent/test_calls.mjs`: 14 conversations with a simulated customer
+- `agent/test_calls.mjs`: 14 conversations with a simulated customer, [results](agent/results.md): 13 of 14 right in the last full run, the other one after its test rule was corrected
 - `src/`: the backend: rules, database, signature check and the office page
 - `database/`: tables and made-up data
 - `public/`: the demo page with the recording
