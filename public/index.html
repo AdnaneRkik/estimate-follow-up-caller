@@ -28,7 +28,7 @@
     .result p { margin: 4px 0 0; }
     details { border-top: 1px solid var(--line); padding: 14px 0; } details:last-child { padding-bottom: 0; }
     summary { cursor: pointer; font-weight: 700; } details .talk { margin-top: 12px; }
-    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figure { margin: 0 0 18px; } figcaption { color: var(--ink-faint); font-size: .9rem; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -63,6 +63,12 @@
         <li>If the line drops before a result is saved, the office gets a task to read the transcript.</li>
         <li>The list of who to call leaves out evenings, weekends, and anybody who did not answer three times.</li>
       </ul>
+    </section>
+
+    <section class="panel">
+      <h2>The agent in Retell</h2>
+      <figure><a href="retell-agent.png"><img class="shot" src="retell-agent.png" width="1500" height="972" loading="lazy" alt="The agent in the Retell editor: its instructions on the left, and the functions get_estimate, save_result and end_call on the right" /></a><figcaption>Its instructions, and the three things it can do: open one estimate, save the result, end the call.</figcaption></figure>
+      <figure style="margin:0"><a href="retell-call.png"><img class="shot" src="retell-call.png" width="1110" height="1100" loading="lazy" alt="A finished test call in Retell: 1 minute 47 seconds, successful, positive sentiment, latency 714 ms, and a summary of the call" style="max-width:640px" /></a><figcaption>A spoken test call in Retell's history, with its length, cost, reaction time and summary.</figcaption></figure>
     </section>
 
     <section class="panel">

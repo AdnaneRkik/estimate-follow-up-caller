@@ -8,6 +8,8 @@ This is a demo. Tallow Creek Heating and Air and its customers are made up, and 
 
 ![What the office sees after the calls](public/office.png)
 
+![The agent in Retell, with its instructions and functions](public/retell-agent.png)
+
 ## What it does
 - Checks it is speaking with the customer before saying what the call is about.
 - Answers from the estimate that was sent: the total, what is included, what is not, how long it is valid.
