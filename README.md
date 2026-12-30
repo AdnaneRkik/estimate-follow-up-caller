@@ -2,7 +2,7 @@
 
 A voice agent that calls customers about estimates they have not answered. It answers simple questions, passes the rest to the office, and writes down how every call went. Built with [Retell](https://www.retellai.com) and a small Cloudflare Worker with a D1 database.
 
-This is a demo. Tallow Creek Heating and Air and its customers are made up, and no real person has been called.
+Tallow Creek Heating and Air is an example company with sample customers, and no real person has been called.
 
 **Listen to a call:** [public/dana-asks-for-a-discount.m4a](public/dana-asks-for-a-discount.m4a). Both voices are synthetic.
 
@@ -44,8 +44,8 @@ All four are fixed, and three of them passed Retell's own grader. That is why `a
 - `agent/prompt.md`: the instructions. `agent/build.mjs` creates or updates the agent through Retell's API.
 - `agent/test_calls.mjs`: 14 conversations with a simulated customer, [results](agent/results.md): 13 of 14 right in the last full run, the other one after its test rule was corrected
 - `src/`: the backend: rules, database, signature check and the office page
-- `database/`: tables and made-up data
-- `public/`: the demo page with the recording
+- `database/`: tables and sample data
+- `public/`: the project page with the recording
 - `test/run.mjs`: 24 checks of the backend, no Retell account needed
 
 ## Run it
@@ -55,7 +55,7 @@ npm test
 ```
 To talk to it, you need a Retell account:
 1. Put `RETELL_API_KEY` (the key with the webhook badge) and `OFFICE_PASSWORD` in `.dev.vars`.
-2. `npm run db`, then `npm run dev`. The backend needs a public address, for example `npx cloudflared tunnel --url http://localhost:8790`. That address shows everything on the local server, so use made-up data only.
+2. `npm run db`, then `npm run dev`. The backend needs a public address, for example `npx cloudflared tunnel --url http://localhost:8790`. That address shows everything on the local server, so use sample data only.
 3. `RETELL_API_KEY=... PUBLIC_URL=https://your-address npm run agent`
 4. Open the agent in Retell and press Test. Fill in `customer_first_name` Dana, `estimate_id` EST-2041 and `sent_on`.
 
