@@ -28,7 +28,7 @@ th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line);vertica
 .accepted{background:#dcf1e4;color:#14603a}.with_office{background:#fdeadd;color:#8c3410}.stopped,.declined,.no_reply{background:#eceef0;color:#4d5963}.open{background:#e1ecfb;color:#1b4f91}
 .task{padding:14px 16px;border-top:1px solid var(--line)}.task:first-child{border-top:0}.task b{color:var(--accent)}details{margin-top:6px}pre{white-space:pre-wrap;font:13px/1.55 inherit;margin:8px 0 0;color:var(--soft)}summary{cursor:pointer;color:var(--soft)}
 </style><main>
-<h1>Estimate follow-up</h1><p>Tallow Creek Heating and Air, a made-up company. All customers are made up.</p>
+<h1>Estimate follow-up</h1><p>Tallow Creek Heating and Air, an example company with sample customers.</p>
 <h2>For the office (${todo.length})</h2><div class="card">${todo.map((t) => `<div class="task"><b>${esc(t.what)}</b>: ${esc(who[t.estimate_id])}, ${esc(t.estimate_id)}<br>${esc(t.detail)}</div>`).join("") || '<div class="task">Nothing waiting.</div>'}</div>
 <h2>Estimates</h2><div class="card"><table><tr><th>Customer</th><th>Job</th><th>Total</th><th>Status</th><th>Calls</th><th>Next call</th></tr>
 ${estimates.map((e) => `<tr><td>${esc(who[e.id])}<br><small>${esc(e.id)}</small></td><td>${esc(e.job)}</td><td>${money(e.total_cents)}</td><td><span class="tag ${esc(e.status)}">${STATUS[e.status]}</span></td><td>${e.attempts}</td><td>${esc(nextCall(e))}</td></tr>`).join("")}</table></div>
