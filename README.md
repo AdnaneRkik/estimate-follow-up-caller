@@ -1,5 +1,7 @@
 # Estimate follow-up caller
 
+[![Tests](https://github.com/AdnaneRkik/estimate-follow-up-caller/actions/workflows/tests.yml/badge.svg)](https://github.com/AdnaneRkik/estimate-follow-up-caller/actions/workflows/tests.yml)
+
 A voice agent that calls customers about estimates they have not answered. It answers simple questions, passes the rest to the office, and writes down how every call went. Built with [Retell](https://www.retellai.com) and a small Cloudflare Worker with a D1 database.
 
 Tallow Creek Heating and Air is an example company with sample customers, and no real person has been called.
