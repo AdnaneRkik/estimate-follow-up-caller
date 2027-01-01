@@ -1,4 +1,4 @@
--- Everything here is made up. The phone numbers are from the range reserved for fiction.
+-- Sample data for an example company. The phone numbers are from the range reserved for fiction.
 INSERT INTO customers (id, first_name, last_name, phone, time_zone, do_not_call) VALUES
  (1, 'Dana',   'Whitlock', '+13035550114', 'America/Denver', 0),
  (2, 'Marcus', 'Feld',     '+13035550127', 'America/Denver', 0),

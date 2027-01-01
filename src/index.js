@@ -8,6 +8,9 @@ const spokenDate = (d) => new Intl.DateTimeFormat("en-US", { month: "long", day:
 
 async function tool(name, { args = {}, call = {} }, db, now) {
   const estimate_id = args.estimate_id;
+  // The number the call was started with wins. An agent that names another estimate gets nothing.
+  const expected = call.retell_llm_dynamic_variables?.estimate_id;
+  if (expected && expected !== estimate_id) return json({ found: false, ok: false, message: "This call is about another estimate. Offer a call back from the office." });
 
   if (name === "get_estimate") {
     const e = await findEstimate(db, estimate_id);

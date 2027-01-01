@@ -65,4 +65,5 @@ The office page is at `/office`, the list of who to call today at `/due`.
 - It has been tested with simulated customers and browser calls, not on a phone line. There is no phone number connected and nothing starts calls by itself yet.
 - The office page is a simple read-only list. In real use the results would go to the company's CRM.
 - English only. It does not know public holidays.
+- Calls are recorded and written down. The agent does not say so yet. Before real use it has to, because some US states require it.
 - Calling people with an AI voice is regulated. In the United States it generally needs the customer's consent beforehand. Check that before using something like this.

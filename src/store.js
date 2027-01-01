@@ -1,5 +1,8 @@
 import { checkResult, localClock, nextStep, promise, whyNotNow } from "./rules.js";
 
+const digits = (x) => " ()-.+/".split("").reduce((s, c) => `replace(${s}, '${c}', '')`, x);
+// The last ten digits, so "+1 303 555 0127" and "(303) 555-0127" are the same phone.
+const SAME_PHONE = `substr(${digits("phone")}, -10) = substr(${digits("?1")}, -10)`;
 const ROW = `SELECT e.*, c.first_name, c.last_name, c.phone, c.time_zone, c.do_not_call
              FROM estimates e JOIN customers c ON c.id = e.customer_id`;
 
@@ -30,6 +33,8 @@ export async function saveResult(db, { call_id, estimate_id, saved_by, ...result
 
   const note = String(result.note || "").slice(0, 500);
   const attempts = row.attempts + (before ? 0 : 1);
+  // "Go ahead, and please no more automated calls": the calls stop, but the office still has to book the job.
+  const earlier = before && result.outcome === "do_not_call" ? await db.prepare("SELECT what, detail FROM office_tasks WHERE call_id = ? AND done = 0").bind(call_id).first() : null;
   const step = nextStep(result.outcome, { attempts, today, call_back_on: result.call_back_on, note });
   const stillOurs = before || row.status === "open"; // a call cannot reopen an estimate somebody already closed
 
@@ -41,11 +46,13 @@ export async function saveResult(db, { call_id, estimate_id, saved_by, ...result
   ];
   if (stillOurs) work.push(db.prepare("UPDATE estimates SET status = ?, attempts = ?, next_call_on = ? WHERE id = ?")
     .bind(step.status, attempts, step.next_call_on, estimate_id));
+  if (earlier) step.task = [earlier.what, `${earlier.detail} The customer also asked for no more automated calls.`.trim()];
   if (step.task) work.push(db.prepare("INSERT OR IGNORE INTO office_tasks (estimate_id, call_id, what, detail, created_at) VALUES (?,?,?,?,?)")
     .bind(estimate_id, call_id, step.task[0], step.task[1] || "", now.toISOString()));
   if (step.do_not_call) {
-    work.push(db.prepare("UPDATE customers SET do_not_call = 1 WHERE id = ?").bind(row.customer_id));
-    work.push(db.prepare("UPDATE estimates SET status = 'stopped', next_call_on = NULL WHERE customer_id = ? AND status = 'open'").bind(row.customer_id));
+    // By phone number, not by customer: the same person can be in the list twice, and the number can be written in another way: (303) 555-0127.
+    work.push(db.prepare(`UPDATE customers SET do_not_call = 1 WHERE ${SAME_PHONE}`).bind(row.phone));
+    work.push(db.prepare(`UPDATE estimates SET status = 'stopped', next_call_on = NULL WHERE customer_id IN (SELECT id FROM customers WHERE ${SAME_PHONE}) AND status = 'open'`).bind(row.phone));
   }
   await db.batch(work);
   return { ok: true, outcome: result.outcome, message: "Saved.", tell_the_customer: before?.outcome === result.outcome && result.outcome !== "call_back" ? "Got it, I've added that for the office." : promise(result.outcome, step.next_call_on) };

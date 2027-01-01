@@ -11,7 +11,10 @@ const KEY = "test-key", PASSWORD = "office-test";
 const dir = mkdtempSync(join(tmpdir(), "calls-"));
 const { env: { DB }, dispose } = await getPlatformProxy({ persist: { path: dir } });
 const sql = (f) => readFileSync(new URL(`../database/${f}`, import.meta.url), "utf8").replace(/--.*$/gm, "").split(";").map((s) => s.trim()).filter(Boolean);
-const reset = async () => { await DB.batch([...sql("1_tables.sql"), ...sql("2_sample_data.sql")].map((s) => DB.prepare(s))); };
+const reset = async () => { await DB.batch([...sql("1_tables.sql"), ...sql("2_sample_data.sql")].map((s) => DB.prepare(s)));
+  // The tests run on a Tuesday, the sample data counts from today. So "in 4 days" is set from the same Tuesday.
+  await DB.prepare("UPDATE estimates SET next_call_on = ? WHERE id = 'EST-2052'").bind(inDays(4)).run();
+};
 
 // A Tuesday, 11:00 in Denver, close to today so the sample dates fit.
 const start = new Date(); while (start.getUTCDay() !== 2) start.setUTCDate(start.getUTCDate() + 1);
@@ -98,6 +101,12 @@ await test("stop calling me: the customer is off the list for good", async () =>
   const again = await save("EST-2041", "c1", "go_ahead", { note: "x" });
   const e = await est("EST-2041");
   check(e.do_not_call === 1 && e.status === "stopped" && again.body.outcome === "do_not_call" && !(await tasks("EST-2041")).length, "no", e);
+});
+await test("stop calling me also counts for the same number written in another way", async () => {
+  const a = await DB.prepare("SELECT c.id, c.phone FROM customers c JOIN estimates e ON e.customer_id=c.id WHERE e.id='EST-2041'").first(), n = a.phone.replace(/\D/g, "").slice(-10);
+  await DB.prepare("UPDATE customers SET phone = ? WHERE id = (SELECT customer_id FROM estimates WHERE id='EST-2044')").bind(`(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}`).run();
+  await save("EST-2041", "c1", "do_not_call"); const other = await est("EST-2044");
+  check(other.do_not_call === 1 && other.status === "stopped", "still on the list", other);
 });
 await test("three calls without an answer, then it stops", async () => {
   for (const n of [1, 2, 3]) await save("EST-2041", `c${n}`, "not_available");
